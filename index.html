@@ -287,31 +287,6 @@
             outline-offset: 4px;
         }
 
-        .music-btn {
-            position: fixed;
-            right: max(14px, env(safe-area-inset-right));
-            bottom: max(14px, env(safe-area-inset-bottom));
-            z-index: 30;
-            width: 48px;
-            min-height: 48px;
-            display: grid;
-            place-items: center;
-            padding: 0;
-            color: white;
-            background: linear-gradient(135deg, var(--primary), var(--rose));
-            box-shadow: 0 8px 20px rgba(184, 50, 101, 0.28);
-        }
-
-        .music-btn[hidden] {
-            display: none;
-        }
-
-        .music-btn svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
-
         .yes-btn {
             min-width: 178px;
             padding: 12px 22px;
@@ -546,14 +521,9 @@
     </style>
 </head>
 <body>
-    <audio id="backgroundSong" autoplay preload="auto">
+    <audio id="backgroundSong" autoplay loop preload="auto">
         <source src="Sohnea%20(Full%20Song)%20_%20Miss%20Pooja%20Feat.%20Millind%20Gaba%20_%20Happy%20Raikoti%20_%20Superhit%20Punjabi%20Song_24_84.mp3" type="audio/mpeg">
     </audio>
-    <button class="music-btn" id="musicBtn" type="button" aria-label="Play song" title="Play song" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6v12l10-6z"></path>
-        </svg>
-    </button>
 
     <main class="card" id="mainCard" aria-live="polite">
         <div class="eyebrow">Ek choti si maafi</div>
@@ -611,18 +581,21 @@
 
     <script>
         const backgroundSong = document.getElementById("backgroundSong");
-        const musicBtn = document.getElementById("musicBtn");
 
-        backgroundSong.play().catch(() => {
-            musicBtn.hidden = false;
-        });
-
-        musicBtn.addEventListener("click", () => {
-            backgroundSong.play().then(() => {
-                musicBtn.hidden = true;
-            }).catch(() => {
-                musicBtn.hidden = false;
+        function startBackgroundSong() {
+            if (!backgroundSong.paused) return;
+            backgroundSong.play().catch((error) => {
+                if (error.name !== "NotAllowedError") {
+                    console.error("Background audio playback failed:", error);
+                }
             });
+        }
+
+        startBackgroundSong();
+        document.addEventListener("pointerdown", startBackgroundSong, { once: true });
+        document.addEventListener("keydown", startBackgroundSong, { once: true });
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) startBackgroundSong();
         });
 
         function createPetal() {
