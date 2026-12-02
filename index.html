@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff8fb">
+    <title>Ek Choti Si Maafi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:wght@500;600;700&family=Great+Vibes&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #b83265;
+            --primary-dark: #862348;
+            --rose: #d94f82;
+            --blush: #fff1f5;
+            --cream: #fffaf8;
+            --ink: #39292f;
+            --muted: #7c6670;
+            --border: #efcad6;
+            --gold: #b78a52;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 28px 16px;
+            display: grid;
+            place-items: center;
+            overflow-x: hidden;
+            color: var(--ink);
+            font-family: "Quicksand", sans-serif;
+            background:
+                radial-gradient(circle at 12% 12%, rgba(255, 255, 255, 0.95) 0 7%, transparent 8%),
+                radial-gradient(circle at 88% 85%, rgba(255, 255, 255, 0.85) 0 6%, transparent 7%),
+                linear-gradient(145deg, #fff7fa 0%, #fde8ef 48%, #f8edf8 100%);
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            filter: blur(10px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body::before {
+            top: -150px;
+            left: -120px;
+            background: rgba(235, 155, 185, 0.24);
+        }
+
+        body::after {
+            right: -130px;
+            bottom: -150px;
+            background: rgba(203, 176, 220, 0.24);
+        }
+
+        .petal {
+            position: fixed;
+            top: -30px;
+            z-index: 0;
+            color: rgba(184, 50, 101, 0.48);
+            font-size: 16px;
+            pointer-events: none;
+            animation: petal-fall linear forwards;
+        }
+
+        @keyframes petal-fall {
+            to {
+                transform: translate3d(var(--drift), 105vh, 0) rotate(540deg);
+                opacity: 0.15;
+            }
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            width: min(520px, 100%);
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 32px;
+            text-align: center;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)),
+                repeating-linear-gradient(45deg, transparent 0 8px, rgba(185, 138, 82, 0.05) 8px 9px);
+            box-shadow:
+                0 24px 60px rgba(133, 61, 91, 0.16),
+                0 4px 14px rgba(133, 61, 91, 0.08),
+                inset 0 0 0 6px rgba(255, 248, 250, 0.7);
+            animation: card-enter 700ms cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        @keyframes card-enter {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: var(--gold);
+            font-family: "Cormorant Infant", serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before,
+        .eyebrow::after {
+            content: "";
+            width: 22px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold));
+        }
+
+        .eyebrow::after {
+            transform: rotate(180deg);
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            color: var(--primary);
+            font-family: "Great Vibes", cursive;
+            font-size: clamp(44px, 12vw, 66px);
+            line-height: 1.05;
+            font-weight: 400;
+        }
+
+        .for-airuu {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-family: "Cormorant Infant", serif;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .gif-frame {
+            position: relative;
+            width: 190px;
+            height: 190px;
+            margin: 0 auto 18px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 14px 28px rgba(184, 50, 101, 0.12);
+        }
+
+        .gif-frame::before,
+        .gif-frame::after {
+            content: "♥";
+            position: absolute;
+            color: var(--rose);
+            font-size: 22px;
+            text-shadow: 0 4px 10px rgba(184, 50, 101, 0.15);
+        }
+
+        .gif-frame::before {
+            left: -12px;
+            top: 24px;
+            transform: rotate(-18deg);
+        }
+
+        .gif-frame::after {
+            right: -8px;
+            bottom: 28px;
+            transform: rotate(12deg);
+        }
+
+        .gif-frame img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .message {
+            max-width: 410px;
+            margin: 0 auto 18px;
+            color: #604d55;
+            font-family: "Cormorant Infant", serif;
+            font-size: 19px;
+            line-height: 1.45;
+        }
+
+        .message strong {
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .compensation {
+            margin: 20px 0;
+            padding: 16px 16px 14px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: linear-gradient(135deg, #fff9fb, #fff5f8);
+            text-align: left;
+        }
+
+        .compensation h2 {
+            margin: 0 0 12px;
+            color: var(--primary-dark);
+            font-family: "Cormorant Infant", serif;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .compensation ul {
+            display: grid;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .compensation li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #664e57;
+            font-size: 14px;
+        }
+
+        .compensation li::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            flex: 0 0 7px;
+            border-radius: 50%;
+            background: var(--rose);
+            box-shadow: 0 0 0 4px #fbe4ed;
+        }
+
+        .question {
+            margin: 18px 0 14px;
+            color: var(--ink);
+            font-family: "Cormorant Infant", serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .button-row {
+            min-height: 56px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        button {
+            min-height: 48px;
+            border: 0;
+            border-radius: 999px;
+            font-family: "Quicksand", sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+        }
+
+        button:focus-visible {
+            outline: 3px solid rgba(184, 50, 101, 0.28);
+            outline-offset: 4px;
+        }
+
+        .music-btn {
+            position: fixed;
+            right: max(14px, env(safe-area-inset-right));
+            bottom: max(14px, env(safe-area-inset-bottom));
+            z-index: 30;
+            width: 48px;
+            min-height: 48px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--rose));
+            box-shadow: 0 8px 20px rgba(184, 50, 101, 0.28);
+        }
+
+        .music-btn[hidden] {
+            display: none;
+        }
+
+        .music-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .yes-btn {
+            min-width: 178px;
+            padding: 12px 22px;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--rose));
+            box-shadow: 0 10px 22px rgba(184, 50, 101, 0.24);
+        }
+
+        .yes-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(184, 50, 101, 0.28);
+        }
+
+        .no-btn {
+            min-width: 112px;
+            padding: 12px 18px;
+            color: #7a6870;
+            background: #f1edf0;
+            box-shadow: 0 6px 14px rgba(73, 56, 63, 0.08);
+            z-index: 20;
+            transition: left 140ms ease, top 140ms ease, background 180ms ease;
+        }
+
+        .success-card {
+            display: none;
+        }
+
+        .success-card.is-visible {
+            display: block;
+            animation: card-enter 700ms cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .success-card h2 {
+            margin: 0 0 6px;
+            color: var(--primary);
+            font-family: "Great Vibes", cursive;
+            font-size: clamp(46px, 12vw, 64px);
+            font-weight: 400;
+        }
+
+        .success-card .gif-frame {
+            margin-top: 18px;
+        }
+
+        .success-card p {
+            margin: 0 auto;
+            max-width: 410px;
+            color: #604d55;
+            font-family: "Cormorant Infant", serif;
+            font-size: 20px;
+            line-height: 1.5;
+        }
+
+        .success-card strong {
+            color: var(--primary-dark);
+        }
+
+        .treat-certificate {
+            max-width: 390px;
+            margin: 22px auto 0;
+            padding: 22px 18px 18px;
+            border: 1px solid var(--gold);
+            outline: 1px solid rgba(183, 138, 82, 0.35);
+            outline-offset: -7px;
+            background: linear-gradient(145deg, #fffdf8, #fff7f1);
+            box-shadow: 0 12px 26px rgba(133, 61, 91, 0.1);
+        }
+
+        .treat-certificate .certificate-kicker {
+            margin: 0 0 8px;
+            color: var(--gold);
+            font-family: "Quicksand", sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .treat-certificate h3 {
+            margin: 0;
+            color: var(--primary-dark);
+            font-family: "Cormorant Infant", serif;
+            font-size: 27px;
+        }
+
+        .treat-certificate .certificate-recipient {
+            margin: 0;
+            color: var(--primary);
+            font-family: "Great Vibes", cursive;
+            font-size: 42px;
+        }
+
+        .treat-certificate .certificate-description {
+            margin: 4px auto 16px;
+            color: #604d55;
+            font-size: 14px;
+        }
+
+        .download-btn {
+            min-height: 48px;
+            padding: 12px 20px;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--rose));
+            box-shadow: 0 8px 18px rgba(184, 50, 101, 0.2);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(184, 50, 101, 0.25);
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding:
+                    max(14px, env(safe-area-inset-top))
+                    max(10px, env(safe-area-inset-right))
+                    max(14px, env(safe-area-inset-bottom))
+                    max(10px, env(safe-area-inset-left));
+                align-items: start;
+            }
+
+            .card {
+                width: 100%;
+                margin: 4px 0;
+                padding: 22px 16px;
+                border-radius: 24px;
+            }
+
+            .gif-frame {
+                width: 168px;
+                height: 168px;
+            }
+
+            .message {
+                font-size: 17px;
+            }
+
+            .button-row {
+                min-height: 112px;
+                flex-direction: column;
+            }
+
+            .yes-btn,
+            .no-btn {
+                width: min(280px, 100%);
+            }
+
+            .download-btn {
+                width: 100%;
+                padding-inline: 12px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .card {
+                padding: 20px 14px;
+                border-radius: 20px;
+            }
+
+            .eyebrow {
+                gap: 6px;
+                font-size: 12px;
+                letter-spacing: 0.12em;
+            }
+
+            .eyebrow::before,
+            .eyebrow::after {
+                width: 16px;
+            }
+
+            .gif-frame {
+                width: 152px;
+                height: 152px;
+            }
+
+            .compensation {
+                padding: 14px 12px;
+            }
+
+            .compensation li {
+                font-size: 13px;
+            }
+
+            .treat-certificate {
+                padding: 20px 14px 16px;
+            }
+
+            .treat-certificate h3 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding-top: max(8px, env(safe-area-inset-top));
+                padding-bottom: max(8px, env(safe-area-inset-bottom));
+                align-items: start;
+            }
+
+            .card {
+                width: min(680px, 100%);
+                margin: 0;
+                padding: 18px;
+            }
+
+            .gif-frame {
+                width: 128px;
+                height: 128px;
+                margin-bottom: 12px;
+            }
+
+            .compensation {
+                margin: 14px 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .petal {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="backgroundSong" autoplay preload="auto">
+        <source src="Sohnea%20(Full%20Song)%20_%20Miss%20Pooja%20Feat.%20Millind%20Gaba%20_%20Happy%20Raikoti%20_%20Superhit%20Punjabi%20Song_24_84.mp3" type="audio/mpeg">
+    </audio>
+    <button class="music-btn" id="musicBtn" type="button" aria-label="Play song" title="Play song" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6v12l10-6z"></path>
+        </svg>
+    </button>
+
+    <main class="card" id="mainCard" aria-live="polite">
+        <div class="eyebrow">Ek choti si maafi</div>
+        <h1>Sorry, Airuu</h1>
+        <p class="for-airuu">Tumhare liye dil se...</p>
+
+        <div class="gif-frame">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHY5eGZvdjN3dG53MWVqNGpyeHJrcW92NXE3N3p0OW55a29kZnByZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/OPU6wzx8JrHna/giphy.gif" alt="Ek pyaara sa udaas teddy" decoding="async">
+        </div>
+
+        <p class="message">
+            Mujhse galti ho gayi... aur sach mein aab ai nhi karega chatt okyyy.<br>
+            <strong>Sorryyyyyyyy, Airuuuu.</strong>
+        </p>
+
+        <section class="compensation" aria-label="Maafi ka package">
+            <h2>Maafi ka chota sa package </h2>
+            <ul>
+                <li>Unlimited momos aur ice cream jab milenge tab</li>
+                <li>Jab bhi mann kare, head massage</li>
+                <li>Ek sundar see photo mere</li>
+                <li>Ek mere VC jab phone mile hmee</li>
+            </ul>
+        </section>
+
+        <p class="question">Kya mujhe maaf karogi?</p>
+
+        <div class="button-row">
+            <button class="yes-btn" type="button" onclick="forgiveMe()">Haan, maaf kiya</button>
+            <button class="no-btn" id="noBtn" type="button" onmouseover="dodgeButton()" onclick="dodgeButton()">Nahi</button>
+        </div>
+    </main>
+
+    <main class="card success-card" id="successCard" aria-live="polite">
+        <div class="eyebrow">Maaf kar diya?</div>
+        <h2>Yayyy!</h2>
+
+        <div class="gif-frame">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMG95eDVwMW9qM3B1bXRhMTRyODlsaTdxaWVnbjI1bnhocm1rNHlzZCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IzXiddo2twMmdmU8Lv/giphy.gif" alt="Do pyaare characters ek dusre ko hug kar rahe hain" loading="lazy" decoding="async">
+        </div>
+
+        <p>
+            Mujhe pata tha tumhara dil bohot sundar hai.<br>
+            Ab promise hai, dobara galti nahi karungee.<br><br>
+        </p>
+
+        <section class="treat-certificate" aria-label="Treat claim certificate">
+            <p class="certificate-kicker">A little something for you</p>
+            <h3>Treat Claim Certificate</h3>
+            <p class="certificate-recipient">For Airuu</p>
+            <p class="certificate-description">Redeem this certificate for one special treat.</p>
+            <button class="download-btn" type="button" onclick="downloadTreatCertificate()">Download certificate photo</button>
+        </section>
+    </main>
+
+    <script>
+        const backgroundSong = document.getElementById("backgroundSong");
+        const musicBtn = document.getElementById("musicBtn");
+
+        backgroundSong.play().catch(() => {
+            musicBtn.hidden = false;
+        });
+
+        musicBtn.addEventListener("click", () => {
+            backgroundSong.play().then(() => {
+                musicBtn.hidden = true;
+            }).catch(() => {
+                musicBtn.hidden = false;
+            });
+        });
+
+        function createPetal() {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const petal = document.createElement("span");
+            petal.className = "petal";
+            petal.textContent = ["✿", "·", "❀"][Math.floor(Math.random() * 3)];
+            petal.style.left = Math.random() * 100 + "vw";
+            petal.style.animationDuration = (Math.random() * 3 + 5) + "s";
+            petal.style.setProperty("--drift", (Math.random() * 140 - 70) + "px");
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 8000);
+        }
+        setInterval(createPetal, 650);
+
+        const noBtn = document.getElementById("noBtn");
+        let attempts = 0;
+
+        function dodgeButton() {
+            if (window.innerWidth <= 560) {
+                attempts++;
+                const texts = ["Pakad ke dikhao!", "Galat button!", "Soch lo phir!", "Acha sorry na!", "Yes pe click karo"];
+                noBtn.innerText = texts[attempts % texts.length];
+                noBtn.style.transform = `translateX(${attempts % 2 ? -8 : 8}px)`;
+                setTimeout(() => noBtn.style.transform = "", 180);
+                return;
+            }
+
+            attempts++;
+            const rect = noBtn.getBoundingClientRect();
+            const padding = 24;
+            const maxX = window.innerWidth - rect.width - padding;
+            const maxY = window.innerHeight - rect.height - padding;
+
+            noBtn.style.position = "fixed";
+            noBtn.style.left = Math.max(padding, Math.random() * maxX) + "px";
+            noBtn.style.top = Math.max(padding, Math.random() * maxY) + "px";
+
+            const texts = ["Pakad ke dikhao!", "Galat button!", "Soch lo phir!", "Acha sorry na!", "Yes pe click karo"];
+            noBtn.innerText = texts[attempts % texts.length];
+        }
+
+        noBtn.addEventListener("touchstart", (event) => {
+            event.preventDefault();
+            dodgeButton();
+        }, { passive: false });
+
+        function downloadTreatCertificate() {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1200;
+            canvas.height = 800;
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+                throw new Error("Could not create the treat certificate image.");
+            }
+
+            context.fillStyle = "#fffaf6";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.strokeStyle = "#b78a52";
+            context.lineWidth = 3;
+            context.strokeRect(34, 34, 1132, 732);
+            context.strokeStyle = "#e7cda9";
+            context.lineWidth = 2;
+            context.strokeRect(52, 52, 1096, 696);
+
+            context.fillStyle = "#b83265";
+            context.textAlign = "center";
+            context.font = "700 24px Quicksand, sans-serif";
+            context.letterSpacing = "5px";
+            context.fillText("A LITTLE SOMETHING FOR YOU", 600, 190);
+            context.letterSpacing = "0px";
+
+            context.fillStyle = "#862348";
+            context.font = "600 62px 'Cormorant Infant', Georgia, serif";
+            context.fillText("Treat Claim Certificate", 600, 300);
+
+            context.strokeStyle = "#b78a52";
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(350, 345);
+            context.lineTo(850, 345);
+            context.stroke();
+
+            context.fillStyle = "#b83265";
+            context.font = "64px 'Great Vibes', cursive";
+            context.fillText("For Airuu", 600, 445);
+
+            context.fillStyle = "#604d55";
+            context.font = "28px 'Cormorant Infant', Georgia, serif";
+            context.fillText("Redeem this certificate for one special treat.", 600, 525);
+
+            context.fillStyle = "#b78a52";
+            context.font = "30px Georgia, serif";
+            context.fillText("✿", 600, 635);
+
+            const link = document.createElement("a");
+            link.download = "airuu-treat-certificate.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        function forgiveMe() {
+            document.getElementById("mainCard").style.display = "none";
+            document.getElementById("successCard").classList.add("is-visible");
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const duration = 2800;
+            const end = Date.now() + duration;
+            const colors = ["#b83265", "#d94f82", "#efb0c5", "#fff4f7", "#b78a52"];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 58,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 122,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            })();
+        }
+    </script>
+</body>
+</html>
