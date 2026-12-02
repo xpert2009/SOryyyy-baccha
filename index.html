@@ -287,6 +287,106 @@
             outline-offset: 4px;
         }
 
+        button:disabled {
+            cursor: wait;
+            opacity: 0.76;
+        }
+
+        .music-consent {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            padding:
+                max(20px, env(safe-area-inset-top))
+                max(16px, env(safe-area-inset-right))
+                max(20px, env(safe-area-inset-bottom))
+                max(16px, env(safe-area-inset-left));
+            background: rgba(57, 35, 46, 0.48);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .music-consent[hidden] {
+            display: none;
+        }
+
+        .consent-card {
+            width: min(420px, 100%);
+            padding: 30px 24px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 28px;
+            background: linear-gradient(145deg, #fffdfd, #fff2f6);
+            box-shadow: 0 24px 64px rgba(57, 35, 46, 0.26);
+            text-align: center;
+            animation: card-enter 450ms cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .consent-note {
+            margin: 0 0 8px;
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .consent-card h2 {
+            margin: 0 0 10px;
+            color: var(--primary);
+            font-family: "Cormorant Infant", serif;
+            font-size: 30px;
+        }
+
+        .consent-description {
+            margin: 0 auto 22px;
+            max-width: 320px;
+            color: #604d55;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .consent-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .consent-play,
+        .consent-skip {
+            width: 100%;
+            min-height: 52px;
+            padding: 12px 18px;
+        }
+
+        .consent-play {
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--rose));
+            box-shadow: 0 10px 22px rgba(184, 50, 101, 0.24);
+        }
+
+        .consent-play:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(184, 50, 101, 0.28);
+        }
+
+        .consent-skip {
+            color: #715d65;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid var(--border);
+        }
+
+        .consent-error {
+            margin: 14px 0 0;
+            color: #9c2346;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .consent-error:empty {
+            display: none;
+        }
+
         .yes-btn {
             min-width: 178px;
             padding: 12px 22px;
@@ -521,11 +621,23 @@
     </style>
 </head>
 <body>
-    <audio id="backgroundSong" autoplay loop preload="auto">
+    <audio id="backgroundSong" loop preload="auto">
         <source src="Sohnea%20(Full%20Song)%20_%20Miss%20Pooja%20Feat.%20Millind%20Gaba%20_%20Happy%20Raikoti%20_%20Superhit%20Punjabi%20Song_24_84.mp3" type="audio/mpeg">
     </audio>
+    <div class="music-consent" id="musicConsent" role="dialog" aria-modal="true" aria-labelledby="consentTitle" aria-describedby="consentDescription">
+        <section class="consent-card">
+            <p class="consent-note">Ek chhota sa surprise</p>
+            <h2 id="consentTitle">Song ke saath website dekhein?</h2>
+            <p class="consent-description" id="consentDescription">Aapki permission se gaana abhi chalega aur khatam hone par phir se bajega.</p>
+            <div class="consent-actions">
+                <button class="consent-play" id="playSongButton" type="button" autofocus>Haan, song chalao</button>
+                <button class="consent-skip" id="skipSongButton" type="button">Abhi bina song ke dekhein</button>
+            </div>
+            <p class="consent-error" id="consentError" role="status" aria-live="polite"></p>
+        </section>
+    </div>
 
-    <main class="card" id="mainCard" aria-live="polite">
+    <main class="card" id="mainCard" aria-live="polite" tabindex="-1" inert>
         <div class="eyebrow">Ek choti si maafi</div>
         <h1>Sorry, Airuu</h1>
         <p class="for-airuu">Tumhare liye dil se...</p>
@@ -581,21 +693,32 @@
 
     <script>
         const backgroundSong = document.getElementById("backgroundSong");
+        const musicConsent = document.getElementById("musicConsent");
+        const mainCard = document.getElementById("mainCard");
+        const playSongButton = document.getElementById("playSongButton");
+        const consentError = document.getElementById("consentError");
 
-        function startBackgroundSong() {
-            if (!backgroundSong.paused) return;
-            backgroundSong.play().catch((error) => {
-                if (error.name !== "NotAllowedError") {
-                    console.error("Background audio playback failed:", error);
-                }
-            });
+        function dismissMusicConsent() {
+            musicConsent.hidden = true;
+            mainCard.inert = false;
+            mainCard.focus();
         }
 
-        startBackgroundSong();
-        document.addEventListener("pointerdown", startBackgroundSong, { once: true });
-        document.addEventListener("keydown", startBackgroundSong, { once: true });
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden) startBackgroundSong();
+        playSongButton.addEventListener("click", async () => {
+            playSongButton.disabled = true;
+            consentError.textContent = "";
+            try {
+                await backgroundSong.play();
+                dismissMusicConsent();
+            } catch (error) {
+                console.error("Background audio playback failed:", error);
+                consentError.textContent = "Song start nahi ho paaya. Dobara try karein.";
+                playSongButton.disabled = false;
+            }
+        });
+
+        document.getElementById("skipSongButton").addEventListener("click", () => {
+            dismissMusicConsent();
         });
 
         function createPetal() {
